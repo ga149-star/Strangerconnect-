@@ -1,0 +1,348 @@
+// DOM Elements
+const connectBtn = document.getElementById('connectBtn');
+const nextBtn = document.getElementById('nextBtn');
+const disconnectBtn = document.getElementById('disconnectBtn');
+const statusText = document.getElementById('statusText');
+const onlineCount = document.getElementById('onlineCount');
+const interestTags = document.getElementById('interestTags');
+const remoteVideo = document.getElementById('remoteVideo');
+const localVideo = document.getElementById('localVideo');
+const toggleVideoBtn = document.getElementById('toggleVideoBtn');
+const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+const chatMessages = document.getElementById('chatMessages');
+const messageInput = document.getElementById('messageInput');
+const sendMessageBtn = document.getElementById('sendMessageBtn');
+const typingIndicator = document.getElementById('typingIndicator');
+
+// Application State
+let isConnected = false;
+let isVideoOn = true;
+let isAudioOn = true;
+let selectedInterests = [];
+let onlineUsers = 15842;
+
+// Interests data
+const interests = [
+    "Music", "Gaming", "Movies", "Sports", "Technology", 
+    "Travel", "Art", "Food", "Books", "Fitness",
+    "Science", "Fashion", "Politics", "Education", "Business"
+];
+
+// Initialize interest tags
+function initializeInterestTags() {
+    interestTags.innerHTML = '';
+    
+    interests.forEach(interest => {
+        const tag = document.createElement('div');
+        tag.className = 'tag';
+        tag.textContent = interest;
+        tag.addEventListener('click', () => toggleInterest(interest, tag));
+        interestTags.appendChild(tag);
+    });
+}
+
+// Toggle interest selection
+function toggleInterest(interest, tagElement) {
+    const index = selectedInterests.indexOf(interest);
+    
+    if (index === -1) {
+        selectedInterests.push(interest);
+        tagElement.classList.add('selected');
+    } else {
+        selectedInterests.splice(index, 1);
+        tagElement.classList.remove('selected');
+    }
+    
+    console.log("Selected interests:", selectedInterests);
+}
+
+// Update online user count randomly
+function updateOnlineCount() {
+    // Simulate user count changes
+    const change = Math.floor(Math.random() * 100) - 30;
+    onlineUsers = Math.max(10000, onlineUsers + change);
+    onlineCount.textContent = onlineUsers.toLocaleString();
+}
+
+// Connect to a stranger
+function connectToStranger() {
+    if (isConnected) return;
+    
+    // Update UI state
+    isConnected = true;
+    statusText.textContent = "Connecting...";
+    statusText.className = "status-value connecting";
+    connectBtn.disabled = true;
+    connectBtn.classList.add('btn-disabled');
+    nextBtn.disabled = false;
+    nextBtn.classList.remove('btn-disabled');
+    disconnectBtn.disabled = false;
+    disconnectBtn.classList.remove('btn-disabled');
+    
+    // Enable chat
+    messageInput.disabled = false;
+    sendMessageBtn.disabled = false;
+    
+    // Simulate connection process
+    setTimeout(() => {
+        statusText.textContent = "Connected";
+        statusText.className = "status-value connected";
+        
+        // Update remote video placeholder
+        remoteVideo.innerHTML = `
+            <div class="video-placeholder">
+                <i class="fas fa-user-circle"></i>
+                <h4>Stranger Connected</h4>
+                <p>You are now connected with a random stranger. Start chatting or say hello!</p>
+            </div>
+        `;
+        
+        // Update local video to show it's active
+        localVideo.innerHTML = '<i class="fas fa-user"></i>';
+        localVideo.style.borderColor = '#2ed573';
+        
+        // Add system message
+        addMessage("System", "You are now connected with a stranger. Say hello!", false);
+        
+        // Simulate stranger typing
+        setTimeout(() => {
+            typingIndicator.textContent = "Stranger is typing...";
+            setTimeout(() => {
+                typingIndicator.textContent = "";
+                addMessage("Stranger", getRandomGreeting(), false);
+            }, 1500);
+        }, 1000);
+        
+    }, 2000);
+    
+    // Update online count
+    updateOnlineCount();
+}
+
+// Disconnect from stranger
+function disconnectFromStranger() {
+    if (!isConnected) return;
+    
+    isConnected = false;
+    statusText.textContent = "Disconnected";
+    statusText.className = "status-value disconnected";
+    connectBtn.disabled = false;
+    connectBtn.classList.remove('btn-disabled');
+    nextBtn.disabled = true;
+    nextBtn.classList.add('btn-disabled');
+    disconnectBtn.disabled = true;
+    disconnectBtn.classList.add('btn-disabled');
+    
+    // Disable chat
+    messageInput.disabled = true;
+    sendMessageBtn.disabled = true;
+    
+    // Reset video displays
+    remoteVideo.innerHTML = `
+        <div class="video-placeholder">
+            <i class="fas fa-user-friends"></i>
+            <h4>Waiting for connection...</h4>
+            <p>Click "Connect to Stranger" to start a video chat with a random person.</p>
+        </div>
+    `;
+    
+    localVideo.innerHTML = '<i class="fas fa-user"></i>';
+    localVideo.style.borderColor = '#4a9eff';
+    
+    // Add system message
+    addMessage("System", "You have disconnected from the stranger.", false);
+    
+    // Clear typing indicator
+    typingIndicator.textContent = "";
+    
+    // Update online count
+    updateOnlineCount();
+}
+
+// Go to next stranger
+function nextStranger() {
+    if (!isConnected) return;
+    
+    // Simulate disconnecting and reconnecting
+    statusText.textContent = "Finding next stranger...";
+    statusText.className = "status-value connecting";
+    
+    // Clear chat messages except system messages
+    const messages = chatMessages.querySelectorAll('.message:not(.received)');
+    messages.forEach(msg => {
+        if (!msg.querySelector('.sender').textContent.includes('System')) {
+            msg.remove();
+        }
+    });
+    
+    // Simulate connection delay
+    setTimeout(() => {
+        statusText.textContent = "Connected";
+        statusText.className = "status-value connected";
+        
+        // Update remote video placeholder
+        remoteVideo.innerHTML = `
+            <div class="video-placeholder">
+                <i class="fas fa-user-circle"></i>
+                <h4>New Stranger Connected</h4>
+                <p>You are now connected with a new stranger. Start chatting!</p>
+            </div>
+        `;
+        
+        // Add system message
+        addMessage("System", "You are now connected with a new stranger.", false);
+        
+        // Simulate stranger typing
+        setTimeout(() => {
+            typingIndicator.textContent = "Stranger is typing...";
+            setTimeout(() => {
+                typingIndicator.textContent = "";
+                addMessage("Stranger", getRandomGreeting(), false);
+            }, 1500);
+        }, 1000);
+        
+    }, 1500);
+}
+
+// Toggle video on/off
+function toggleVideo() {
+    isVideoOn = !isVideoOn;
+    
+    if (isVideoOn) {
+        toggleVideoBtn.innerHTML = '<i class="fas fa-video-slash"></i> Turn Off Video';
+        localVideo.style.opacity = '1';
+        addMessage("System", "Your video is now ON", false);
+    } else {
+        toggleVideoBtn.innerHTML = '<i class="fas fa-video"></i> Turn On Video';
+        localVideo.style.opacity = '0.3';
+        addMessage("System", "Your video is now OFF", false);
+    }
+}
+
+// Toggle audio on/off
+function toggleAudio() {
+    isAudioOn = !isAudioOn;
+    
+    if (isAudioOn) {
+        toggleAudioBtn.innerHTML = '<i class="fas fa-microphone-slash"></i> Mute Audio';
+        addMessage("System", "Your audio is now ON", false);
+    } else {
+        toggleAudioBtn.innerHTML = '<i class="fas fa-microphone"></i> Unmute Audio';
+        addMessage("System", "Your audio is now OFF", false);
+    }
+}
+
+// Add message to chat
+function addMessage(sender, text, isSent) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+    
+    const messageText = document.createElement('div');
+    messageText.className = 'message-text';
+    messageText.textContent = text;
+    
+    const messageInfo = document.createElement('div');
+    messageInfo.className = 'message-info';
+    
+    const senderSpan = document.createElement('span');
+    senderSpan.className = 'sender';
+    senderSpan.textContent = sender;
+    
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'time';
+    
+    const now = new Date();
+    timeSpan.textContent = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+    
+    messageInfo.appendChild(senderSpan);
+    messageInfo.appendChild(timeSpan);
+    
+    messageDiv.appendChild(messageText);
+    messageDiv.appendChild(messageInfo);
+    
+    chatMessages.appendChild(messageDiv);
+    
+    // Scroll to bottom
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Send a message
+function sendMessage() {
+    const message = messageInput.value.trim();
+    
+    if (message && isConnected) {
+        addMessage("You", message, true);
+        messageInput.value = "";
+        
+        // Simulate stranger response after a delay
+        if (Math.random() > 0.3) {
+            setTimeout(() => {
+                typingIndicator.textContent = "Stranger is typing...";
+                
+                setTimeout(() => {
+                    typingIndicator.textContent = "";
+                    addMessage("Stranger", getRandomResponse(), false);
+                }, 1000 + Math.random() * 2000);
+            }, 500 + Math.random() * 1000);
+        }
+    }
+}
+
+// Get a random greeting from stranger
+function getRandomGreeting() {
+    const greetings = [
+        "Hello there!",
+        "Hi! How are you today?",
+        "Hey! What's up?",
+        "Hello! Nice to meet you.",
+        "Hi there! How's your day going?",
+        "Hey! Where are you from?",
+        "Hello! What are your interests?"
+    ];
+    
+    return greetings[Math.floor(Math.random() * greetings.length)];
+}
+
+// Get a random response from stranger
+function getRandomResponse() {
+    const responses = [
+        "That's interesting! Tell me more.",
+        "I see. What do you think about that?",
+        "Cool! I have a similar experience.",
+        "Haha, that's funny!",
+        "Really? I didn't know that.",
+        "I agree with you on that.",
+        "Nice! What else do you like to do?",
+        "That's awesome!",
+        "I'm not sure about that, but it sounds interesting.",
+        "Wow, that's cool! Where did you learn that?"
+    ];
+    
+    return responses[Math.floor(Math.random() * responses.length)];
+}
+
+// Event Listeners
+connectBtn.addEventListener('click', connectToStranger);
+disconnectBtn.addEventListener('click', disconnectFromStranger);
+nextBtn.addEventListener('click', nextStranger);
+toggleVideoBtn.addEventListener('click', toggleVideo);
+toggleAudioBtn.addEventListener('click', toggleAudio);
+
+sendMessageBtn.addEventListener('click', sendMessage);
+
+messageInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && isConnected) {
+        sendMessage();
+    }
+});
+
+// Initialize the app
+function initializeApp() {
+    initializeInterestTags();
+    
+    // Update online count periodically
+    setInterval(updateOnlineCount, 10000);
+}
+
+// Start the app when page loads
+window.addEventListener('DOMContentLoaded', initializeApp);

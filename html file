@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StrangerConnect - Chat & Video Call</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-random"></i>
+                <h1>StrangerConnect</h1>
+            </div>
+            <div class="controls">
+                <button class="btn btn-primary" id="connectBtn">
+                    <i class="fas fa-plug"></i> Connect to Stranger
+                </button>
+                <button class="btn btn-secondary" id="nextBtn" disabled>
+                    <i class="fas fa-forward"></i> Next Stranger
+                </button>
+                <button class="btn btn-danger" id="disconnectBtn" disabled>
+                    <i class="fas fa-phone-slash"></i> Disconnect
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="connection-panel">
+                <h2><i class="fas fa-cogs"></i> Connection Settings</h2>
+                
+                <div class="status">
+                    <div class="status-label">Status:</div>
+                    <div class="status-value disconnected" id="statusText">Disconnected</div>
+                </div>
+                
+                <div class="interests">
+                    <h3>Select your interests:</h3>
+                    <div class="tags" id="interestTags">
+                        <!-- Tags will be added by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="user-count">
+                    <i class="fas fa-users"></i> <span id="onlineCount">15,842</span> users online now
+                </div>
+            </div>
+            
+            <div class="chat-video-area">
+                <div class="video-container">
+                    <div class="video-header">
+                        <h3><i class="fas fa-video"></i> Video Call</h3>
+                        <div class="video-controls">
+                            <button class="btn btn-secondary" id="toggleVideoBtn">
+                                <i class="fas fa-video-slash"></i> Turn Off Video
+                            </button>
+                            <button class="btn btn-secondary" id="toggleAudioBtn">
+                                <i class="fas fa-microphone"></i> Mute Audio
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="video-display">
+                        <div class="video-box" id="remoteVideo">
+                            <div class="video-placeholder">
+                                <i class="fas fa-user-friends"></i>
+                                <h4>Waiting for connection...</h4>
+                                <p>Click "Connect to Stranger" to start a video chat with a random person. Your video will appear in the bottom right corner.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="local-video" id="localVideo">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <h3><i class="fas fa-comments"></i> Text Chat</h3>
+                        <div class="chat-info">
+                            <span id="typingIndicator"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message received">
+                            <div class="message-text">Welcome to StrangerConnect! To start chatting, click "Connect to Stranger".</div>
+                            <div class="message-info">
+                                <span class="sender">System</span>
+                                <span class="time">Just now</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input-area">
+                        <input type="text" id="messageInput" placeholder="Type your message here..." disabled>
+                        <button id="sendMessageBtn" disabled><i class="fas fa-paper-plane"></i> Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>StrangerConnect &copy; 2023 | <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a> | <a href="#">Safety Tips</a></p>
+            <p>Remember: Never share personal information with strangers. Be respectful and enjoy meeting new people!</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
